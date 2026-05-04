@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giveaway Saldo Management</title>
+    <style>
+        :root {
+            --neon-green: #39ff14;
+            --dark-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: white;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            /* Latar Belakang Motif Giveaway */
+            background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), 
+                              url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* --- Animasi Lampu Hijau Berputar --- */
+        .neon-border-box {
+            position: relative;
+            width: 100%;
+            padding: 5px; /* Tebal lampu */
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .neon-border-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, transparent, transparent, var(--neon-green));
+            animation: rotate 3s linear infinite;
+        }
+
+        .inner-content {
+            position: relative;
+            background: var(--card-bg);
+            padding: 30px 20px;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        /* --- UI Elements --- */
+        .tablet-rect {
+            background: #252525;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 5px solid var(--neon-green);
+            text-align: left;
+        }
+
+        .btn {
+            background: var(--neon-green);
+            color: black;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            text-transform: uppercase;
+        }
+
+        .warning-box {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff4d4d;
+            padding: 20px;
+            border-radius: 10px;
+            color: #ff4d4d;
+            margin: 20px 0;
+        }
+
+        .bank-info {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .hidden { display: none; }
+
+        /* Loader */
+        .loader {
+            border: 5px solid #333;
+            border-top: 5px solid var(--neon-green);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 40px auto;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #444;
+            background: #222;
+            color: white;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- STEP 1: CEK SALDO -->
+    <div id="step1">
+        <h2 style="color: gold;">🏆 GIVEAWAY MOTIF 🚗💰🏍️</h2>
+        <div class="neon-border-box">
+            <div class="inner-content">
+                <p style="color: #aaa; margin: 0;">Total Hadiah</p>
+                <h1 style="font-size: 32px; color: var(--neon-green); margin: 10px 0;">Rp 50.000.000</h1>
+            </div>
+        </div>
+        <button class="btn" onclick="nextStep(2)">Cek Saldo Sekarang</button>
+    </div>
+
+    <!-- STEP 2: FORM TRANSFER -->
+    <div id="step2" class="hidden">
+        <h3>Pilih Bank Tujuan</h3>
+        <select>
+            <option>PILIH SEMUA BANK / E-WALLET</option>
+            <option>BRI / BCA / BNI / MANDIRI</option>
+            <option>DANA / OVO / GOPAY</option>
+        </select>
+        <input type="text" id="norek_input" placeholder="Nomor Rekening">
+        <input type="text" id="nama_input" placeholder="Nama Rekening">
+        <button class="btn" onclick="nextStep(3)">Lanjut</button>
+    </div>
+
+    <!-- STEP 3: TABLET SALDO -->
+    <div id="step3" class="hidden">
+        <div class="tablet-rect">
+            <h3 style="margin-top: 0;">SALDO</h3>
+            <p>Nama Rek: <strong id="display_nama">[User]</strong></p>
+            <p>Saldo: <strong style="color: var(--neon-green);">Rp 50.350.000</strong></p>
+        </div>
+        <button class="btn" onclick="startLoading(4, 5)">Tarik Sekarang</button>
+    </div>
+
+    <!-- STEP 4: LOADING -->
+    <div id="step4" class="hidden">
+        <div class="loader"></div>
+        <p>Sedang memproses penarikan...</p>
+    </div>
+
+    <!-- STEP 5: WARNING GAGAL -->
+    <div id="step5" class="hidden">
+        <div class="warning-box">
+            <h2 style="margin-top: 0;">Penarikan Gagal</h2>
+            <p><strong>WARNING!!!!!</strong></p>
+            <p>Sebelum melakukan penarikan Wajib Menyelesaikan Biaya Administrasi <strong>Rp.350.000</strong> Ke nomor Rekening Yang Sudah Diterapkan. Tekan Lanjut Untuk Menerima Nomor Rekening Bandahara keuangan</p>
+        </div>
+        <button class="btn" onclick="nextStep(6)">Lanjut</button>
+    </div>
+
+    <!-- STEP 6: DETAIL REKENING 350RB -->
+    <div id="step6" class="hidden">
+        <div class="bank-info">
+            <p style="font-size: 12px; color: #666;">NOMOR REKENING BENDAHARA KANTOR</p>
+            <h3>BANK BRI</h3>
+            <p>No : <strong>109101006469531</strong></p>
+            <p>A/N : <strong>Iswanto</strong></p>
+            <p>Kode Bank : <strong>002</strong></p>
+        </div>
+        <button class="btn" onclick="nextStep(7)">Lakukan Pembayaran</button>
+        <p style="margin-top: 15px; cursor: pointer; color: #888;" onclick="location.reload()">Batalkan</p>
+    </div>
+
+    <!-- STEP 7: UPLOAD BUKTI -->
+    <div id="step7" class="hidden">
+        <h3>Kirim Foto Bukti Transfer</h3>
+        <p style="color: yellow; font-size: 14px;">Wajib isi Foto/File bukti transfer</p>
+        <input type="file" id="file_bukti">
+        <button class="btn" onclick="nextStep(8)">Pembayaran Selesai</button>
+    </div>
+
+    <!-- STEP 8: MENU UTAMA (SALDO 51.5jt) -->
+    <div id="step8" class="hidden">
+        <h3>Menu Utama</h3>
+        <div class="tablet-rect">
+            <p>Nama: <strong id="display_nama2">[User]</strong></p>
+            <p>Saldo: <strong style="color: var(--neon-green);">51.500.000</strong></p>
+        </div>
+        <button class="btn" onclick="startLoading(4, 9)">Tarik Sekarang</button>
+    </div>
+
+    <!-- STEP 9: WARNING 1JT -->
+    <div id="step9" class="hidden">
+        <div class="warning-box" style="border-color: orange; color: orange;">
+            <p>Sebelum Malakukan penarikan Saldo Anda Wajib melakukan Pembayaran <strong>1.000.000</strong> Ke nomor rekening bendahara BRI.</p>
+        </div>
+        <div class="bank-info">
+            <p>BRI - 109101006469531 (Iswanto)</p>
+        </div>
+        <button class="btn" onclick="nextStep(10)">Lakukan Pembayaran Lagi</button>
+    </div>
+
+    <!-- STEP 10: AKHIR -->
+    <div id="step10" class="hidden">
+        <h3>Upload Bukti Pajak</h3>
+        <input type="file">
+        <button class="btn" onclick="alert('Terima Kasih! Data sedang diproses.')">Kirim & Selesai</button>
+        <h2 style="color: var(--neon-green); margin-top: 30px;">Terima Kasih</h2>
+    </div>
+
+</div>
+
+<script>
+    function nextStep(step) {
+        // Sembunyikan semua section
+        document.querySelectorAll('.container > div').forEach(div => div.classList.add('hidden'));
+        // Tampilkan section tujuan
+        document.getElementById('step' + step).classList.remove('hidden');
+
+        // Update nama display
+        const nama = document.getElementById('nama_input').value;
+        if(nama) {
+            document.getElementById('display_nama').innerText = nama;
+            document.getElementById('display_nama2').innerText = nama;
+        }
+    }
+
+    function startLoading(loadStep, nextS) {
+        nextStep(loadStep);
+        setTimeout(() => {
+            nextStep(nextS);
+        }, 3000); // Loading selama 3 detik
+    }
+</script>
+
+</body>
+</html>
